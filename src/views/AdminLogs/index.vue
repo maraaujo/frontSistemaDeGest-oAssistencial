@@ -278,18 +278,13 @@ const logs = ref([])
 const detailsOpen = ref(false)
 const selectedLog = ref(null)
 
-/** Filtros da tela, todos opcionais. */
+
 const emptyFilters = () => ({ userEmail: '', action: '', date: '' })
 const filters = ref(emptyFilters())
 
-// Paginação feita pelo servidor (15 por página, do mais recente para o mais antigo).
 const pagination = ref({ page: 1, totalPages: 1, count: 0 })
 
-/**
- * Formata a data/hora do log como "dd/mm/aaaa HH:mm:ss". O backend grava o horário de
- * parede de São Paulo sem fuso; por isso o texto é reorganizado direto, sem passar por
- * Date (que aplicaria o fuso do navegador de quem está olhando).
- */
+
 const formatDateTime = value => {
   if (!value)
     return '-'
@@ -304,7 +299,7 @@ const formatDateTime = value => {
   return `${day}/${month}/${year} ${hour}:${minute}:${second}`
 }
 
-/** Cor do chip conforme o tipo de ação: exclusões e limpezas em vermelho, criações em verde, alterações em azul. */
+
 const getActionColor = action => {
   const text = String(action ?? '').toLowerCase()
 
@@ -318,18 +313,16 @@ const getActionColor = action => {
   return 'secondary'
 }
 
-/** Encurta os detalhes para caber na linha da tabela; o texto completo fica no diálogo. */
+
 const summarize = text => {
   if (!text)
     return '-'
-
+//se passar de  70 ele corta
   return text.length > 70 ? `${text.slice(0, 70)}…` : text
 }
 
-/**
- * Extrai a lista de logs e os dados de paginação da resposta, aceitando a resposta direta
- * do backend ou embrulhada em `data`, e listas no formato `$values` do .NET.
- */
+
+//preenche a lista de logs 
 const readPage = response => {
   const body = response?.data?.data ?? response?.data ?? {}
   const list = body.accessLogs ?? body.items ?? body
@@ -341,13 +334,11 @@ const readPage = response => {
   }
 }
 
-/**
- * Busca a página atual de logs com os filtros preenchidos (POST /AccessLog/GetAccessLogsByFilter).
- * Em erro, esvazia a tabela e mostra um aviso.
- */
+// Busca os logs de auditoria com base nos filtros e na página atual, atualizando a lista e a paginação.
 const loadLogs = async () => {
   loading.value = true
   try {
+    
     const response = await accessLogsApi.filter({
       userEmail: filters.value.userEmail?.trim() ?? '',
       action: filters.value.action?.trim() ?? '',
@@ -372,26 +363,25 @@ const loadLogs = async () => {
   }
 }
 
-/** Botão "Pesquisar": volta para a primeira página e aplica os filtros. */
 const search = () => {
   pagination.value.page = 1
   loadLogs()
 }
 
-/** Limpa os filtros e recarrega a primeira página. */
+/
 const clearFilters = () => {
   filters.value = emptyFilters()
   pagination.value.page = 1
   loadLogs()
 }
 
-/** Troca de página e busca os registros dessa página no servidor. */
+
 const changePage = page => {
   pagination.value.page = Number(page)
   loadLogs()
 }
 
-/** Abre o diálogo com o registro completo (inclusive o texto inteiro dos detalhes). */
+
 const openDetails = item => {
   selectedLog.value = item
   detailsOpen.value = true

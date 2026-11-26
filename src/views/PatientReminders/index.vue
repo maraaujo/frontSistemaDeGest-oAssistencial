@@ -147,9 +147,7 @@ const sortedReminders = computed(() => listPatientReminders.value
   .sort((a, b) => (a.liveMinutes ?? Infinity) - (b.liveMinutes ?? Infinity)))
 
 /**
- * Busca os próximos medicamentos a administrar (`medicationAdministrationsApi.getMedicineReminders`),
- * aceitando vários formatos de resposta para encontrar a lista, e registra o horário
- * da última atualização. Em erro, mostra toast.
+ * Busca os próximos medicamentos a administrar 
  */
 const getPatientReminders = async () => {
   try {
@@ -184,7 +182,7 @@ const getPatientReminders = async () => {
 }
 
 /**
- * Liga ou desliga o modo tela cheia do navegador (útil para deixar o painel em um monitor).
+ * Liga ou desliga o modo tela cheia do navegador.
  */
 const toggleFullscreen = async () => {
   try {
@@ -219,7 +217,7 @@ const formatTime = value => typeof value === "string" ? value.substring(0, 5) : 
 /**
  * Define a cor do indicador de tempo restante: cinza sem horário, vermelho se
  * atrasado, amarelo se faltam até 15 minutos e verde nos demais casos.
- * @param {number|null} minutesRemaining Minutos até a próxima dose (negativo = atrasado).
+ * @param {number|null} minutesRemaining Minutos até a próxima dose.
  */
 const getReminderColor = minutesRemaining => {
   if (minutesRemaining === null || minutesRemaining === undefined) return "grey"
@@ -228,7 +226,7 @@ const getReminderColor = minutesRemaining => {
   return "success"
 }
 
-// Ao abrir a tela, busca os lembretes e inicia os timers de atualização (API e contagem local).
+// Ao abrir a tela, busca os lembretes e inicia os timers de atualização.
 onMounted(() => {
   getPatientReminders()
 

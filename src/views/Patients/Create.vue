@@ -614,8 +614,7 @@ const medicineHeaders = [
 ]
 
 /**
- * Cria um objeto de responsável vazio (nome, telefone, parentesco e endereço),
- * usado como linha nova na etapa "Responsáveis".
+ * Cria os objetos vazios
  */
 const newResponsible = () => ({
   patientId: 0,
@@ -639,6 +638,11 @@ const model = ref({
   scheduledMedicines: [],
 })
 
+//aqui e onde eu vou colocar a função de adicionar
+// um responsável, uma condição clínica e um medicamento programado,
+//  além de remover cada um deles.
+//  Também vou colocar a função de validar o formulário
+//  e enviar os dados para a API.
 const selectedClinicalCondition = ref(null)
 const conditionForm = ref({ diagnosisDate: '', observations: '' })
 
@@ -656,8 +660,7 @@ const medicineForm = ref({
 })
 
 /**
- * Extrai o conteúdo útil da resposta da API: usa `response.data.data` quando a
- * API devolve um envelope, senão retorna `response.data`.
+ * Extrai o conteúdo útil da resposta da API: usa `response.data.data` 
  */
 const getData = response => response?.data?.data ?? response?.data
 
@@ -677,7 +680,7 @@ const getList = value => {
 
 /**
  * Executa a validação do formulário (regras do Vuetify) e retorna true se os
- * campos estiverem válidos; retorna false se o formulário ainda não existir.
+ * campos estiverem válidos;
  */
 const validateCurrentStep = async () => {
   if (!formRef.value)
@@ -703,7 +706,8 @@ const goNext = async () => {
 }
 
 /**
- * Volta para a etapa anterior do cadastro (sem validar), desde que não esteja na primeira.
+ * Volta para a etapa anterior do cadastro (sem validar),
+ *  desde que não esteja na primeira.
  */
 const goBack = () => {
   if (currentStep.value > 1)
@@ -712,12 +716,12 @@ const goBack = () => {
 
 /**
  * Busca os tipos sanguíneos na API e preenche as opções do select ({ id, title }).
- * Em caso de erro, registra no console e mostra mensagem em `loadError`.
  */
 const loadBloodTypes = async () => {
   try {
     const items = getList(getData(await bloodTypesApi.getAll()))
 
+    //pega o valor da api e transforma em um array de objetos com id e title
     bloodTypeOptions.value = items.map(item => ({
       id: Number(item.id),
       title: item.name ?? item.description ?? `Tipo #${item.id}`,
@@ -730,7 +734,7 @@ const loadBloodTypes = async () => {
 
 /**
  * Busca as condições clínicas cadastradas e preenche as opções ({ id, name })
- * usadas na etapa "Condições clínicas". Em caso de erro, preenche `loadError`.
+ * usadas na etapa "Condições clínicas".
  */
 const loadClinicalConditions = async () => {
   try {
@@ -748,7 +752,7 @@ const loadClinicalConditions = async () => {
 
 /**
  * Busca os medicamentos cadastrados e preenche as opções ({ id, name }) usadas
- * na etapa "Medicamentos". Em caso de erro, preenche `loadError`.
+ * na etapa "Medicamentos".
  */
 const loadMedicines = async () => {
   try {
@@ -804,7 +808,12 @@ const addClinicalCondition = () => {
 
     return
   }
-
+ // aqui eu criei um objeto chamado condition 
+ // que vai armazenar as informações da condição clínica selecionada, 
+ // incluindo o id, nome, data de diagnóstico e observações. 
+ // Em seguida, adiciono esse objeto à lista de condições clínicas 
+ // do modelo do paciente e limpo os campos do formulário para permitir 
+ // a adição de novas condições clínicas.
   const condition = {
     id: 0,
     clinicalConditionId: selectedClinicalCondition.value.id,
@@ -842,7 +851,14 @@ const addScheduledMedicine = () => {
 
     return
   }
-
+// aqui eu criei um objeto chamado scheduledMedicine 
+// que vai armazenar as informações do medicamento programado,
+//  incluindo o id, id e nome do medicamento,
+//  id e nome da condição clínica relacionada, dosagem prescrita,
+//  frequência, horário de administração,
+//  id e nome do funcionário responsável, data de início e fim do período e observações.
+//  Em seguida, adiciono esse objeto à lista de medicamentos programados do modelo do paciente
+//  e limpo os campos do formulário para permitir a adição de novos medicamentos programados.
   const scheduledMedicine = {
     id: 0,
     medicineId: selectedMedicine.value.id,

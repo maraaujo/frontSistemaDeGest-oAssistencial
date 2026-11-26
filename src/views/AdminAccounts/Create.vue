@@ -276,12 +276,7 @@ const loadInstitutions = async () => {
   }
 }
 
-/**
- * Valida o formulário e cria a conta de acesso (POST /LoginAccount/CreateLoginAccount).
- * Envia nome e e-mail sem espaços (e-mail em minúsculas), senha, tipo de usuário e instituição:
- * o admin da plataforma usa a instituição escolhida (0 = administração geral); os demais, a própria instituição.
- * Em caso de sucesso, mostra um aviso e volta para a lista de contas.
- */
+
 const submit = async () => {
   if (saving.value) return
 
@@ -315,6 +310,6 @@ const submit = async () => {
   }
 }
 
-// Ao abrir a tela, carrega as instituições disponíveis para o seletor.
+
 onMounted(loadInstitutions)
 </script>

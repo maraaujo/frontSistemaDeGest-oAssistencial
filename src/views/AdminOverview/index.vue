@@ -331,10 +331,8 @@ const institutionsError = ref('')
 const institutionsQuery = ref({ search: '', status: '', plan: '', sort: 'revenue_desc' })
 const institutionsPagination = ref({ page: 1, totalPages: 1, count: 0, perPage: 10 })
 
-// Planos reais carregados do backend (usados no filtro da tabela de instituições).
 const plans = ref([])
 
-// Fica true enquanto qualquer bloco do painel (KPIs, gráficos ou tabela) ainda está carregando.
 const anyLoading = computed(() =>
   kpisLoading.value
   || revenueTrendLoading.value
@@ -344,23 +342,12 @@ const anyLoading = computed(() =>
   || institutionsLoading.value,
 )
 
-// Minutos desde a última atualização do painel (o relógio `now` é atualizado a cada 30 s).
 const minutesSinceUpdate = computed(() => Math.max(Math.round((now.value - lastUpdatedAt.value.getTime()) / 60000), 0))
 
-/**
- * Formata um valor como moeda brasileira (ex.: R$ 1.234,56); vazio vira R$ 0,00.
- */
 const formatCurrency = value => Number(value ?? 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 
-/**
- * Formata um número no padrão brasileiro (separador de milhar com ponto); vazio vira 0.
- */
 const formatNumber = value => Number(value ?? 0).toLocaleString('pt-BR')
 
-/**
- * Monta ícone, cor e texto da comparação percentual com o período anterior
- * (seta para cima/verde se cresceu, para baixo/vermelha se caiu, traço se não há dado).
- */
 const trendMeta = changePct => {
   if (changePct === null || changePct === undefined)
     return { icon: 'mdi-minus', color: 'secondary', text: '— vs. período anterior' }
@@ -374,10 +361,6 @@ const trendMeta = changePct => {
   }
 }
 
-/**
- * Monta ícone, cor e texto da variação líquida de assinaturas no período
- * (ex.: "+3 no período"); se a variação for zero, mostra "Estável no período".
- */
 const netChangeMeta = netChange => {
   if (!netChange)
     return { icon: 'mdi-minus', color: 'secondary', text: 'Estável no período' }
@@ -391,7 +374,6 @@ const netChangeMeta = netChange => {
   }
 }
 
-// Cards principais do topo (faturamento, assinaturas ativas, novas assinaturas e idosos gerenciados) montados a partir dos KPIs.
 const mainCards = computed(() => [
   {
     key: 'revenue',
@@ -428,7 +410,6 @@ const mainCards = computed(() => [
   },
 ])
 
-// Cards secundários (doses do mês, instituições em trial, adesão média e cuidadores ativos) montados a partir dos KPIs.
 const secondaryCards = computed(() => [
   {
     key: 'doses_this_month',
@@ -461,16 +442,8 @@ const secondaryCards = computed(() => [
   },
 ])
 
-/**
- * Extrai o conteúdo útil da resposta do axios: usa `data.data` quando a API
- * embrulha o retorno e, se não houver, o próprio `data`.
- */
 const getData = response => response?.data?.data ?? response?.data
 
-/**
- * Busca os indicadores do período selecionado (GET /AdminOverview/Kpis?period=...).
- * Em caso de erro, guarda a mensagem para exibir no lugar dos cards.
- */
 const loadKpis = async () => {
   kpisLoading.value = true
   kpisError.value = ''
@@ -486,9 +459,6 @@ const loadKpis = async () => {
   }
 }
 
-/**
- * Busca a série de faturamento do período para o gráfico de evolução (GET /AdminOverview/RevenueTrend).
- */
 const loadRevenueTrend = async () => {
   revenueTrendLoading.value = true
   revenueTrendError.value = ''
@@ -504,9 +474,6 @@ const loadRevenueTrend = async () => {
   }
 }
 
-/**
- * Busca as novas assinaturas e cancelamentos
- */
 const loadMovement = async () => {
   movementLoading.value = true
   movementError.value = ''
@@ -522,9 +489,6 @@ const loadMovement = async () => {
   }
 }
 
-/**
- * Busca o faturamento agrupado por plano no período 
- */
 const loadByPlan = async () => {
   byPlanLoading.value = true
   byPlanError.value = ''
@@ -540,9 +504,6 @@ const loadByPlan = async () => {
   }
 }
 
-/**
- * Busca a quantidade de assinaturas por situação 
- */
 const loadStatus = async () => {
   statusLoading.value = true
   statusError.value = ''
@@ -558,10 +519,6 @@ const loadStatus = async () => {
   }
 }
 
-/**
- * Busca uma página da tabela de instituições . Acrescenta a cada linha o badge da situação e o texto de renovação
- * @param {number} page Página a carregar
- */
 const loadInstitutions = async (page = institutionsPagination.value.page) => {
   institutionsLoading.value = true
   institutionsError.value = ''
@@ -594,9 +551,6 @@ const loadInstitutions = async (page = institutionsPagination.value.page) => {
   }
 }
 
-/**
- * Busca os planos cadastrados 
- */
 const loadPlans = async () => {
   try {
     const response = await adminOverviewApi.getPlans()
@@ -607,9 +561,6 @@ const loadPlans = async () => {
   }
 }
 
-/**
- * Recebe os filtros emitidos pela tabela.
- */
 const onInstitutionsSearch = filters => {
   institutionsQuery.value = {
     ...institutionsQuery.value,
@@ -620,14 +571,8 @@ const onInstitutionsSearch = filters => {
   loadInstitutions(1)
 }
 
-/**
- * Recarrega a tabela de instituições na página escolhida pelo usuário.
- */
 const onInstitutionsPageChange = page => loadInstitutions(page)
 
-/**
- * Atualiza o painel inteiro
- */
 const loadAll = async () => {
   lastUpdatedAt.value = new Date()
   now.value = Date.now()
@@ -642,9 +587,6 @@ const loadAll = async () => {
   ])
 }
 
-/**
- * Botão de exportar
- */
 const exportOverview = () => {
   const { search, status, plan, sort } = institutionsQuery.value
   const query = { period: period.value }

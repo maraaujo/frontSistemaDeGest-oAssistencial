@@ -11,22 +11,15 @@ const forgetPasswordForm = ref()
 const theme = useTheme()
 const email = ref('')
 
-// Imagem de fundo da tela conforme o tema atual (versão escura ou clara).
 const authBgThemeVariant = computed(() => {
   return theme.current.value.dark ? authBgDark : authBgLight
 })
 
-/**
- * Valida o e-mail digitado e mostra um aviso orientando a procurar o administrador da instituição.
- * Não chama nenhuma API nem envia e-mail de redefinição.
- */
 const submit = async () => {
   const { valid } = await forgetPasswordForm.value.validate()
   if (!valid)
     return
 
-  // A redefinição automática de senha ainda não está disponível no sistema;
-  // orientamos o usuário a procurar o administrador em vez de simular um envio.
   toast.info('Para redefinir sua senha, entre em contato com o administrador da instituição.')
 }
 </script>

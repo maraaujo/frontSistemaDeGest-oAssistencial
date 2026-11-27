@@ -288,7 +288,6 @@ const router = useRouter()
 
 const PERIOD_LABELS = { '30d': '30 dias', '90d': '90 dias', '12m': '12 meses' }
 
-// Período e filtros da tabela de instituições chegam pela URL (vindos do botão Exportar do painel).
 const period = PERIOD_LABELS[route.query.period] ? route.query.period : '90d'
 
 const filters = {
@@ -309,21 +308,16 @@ const institutions = ref([])
 const generatedAt = new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 const periodLabel = PERIOD_LABELS[period]
 
-/** Formata um valor em reais (ex.: R$ 1.234,50). */
 const formatCurrency = value => Number(value ?? 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 
-/** Formata um número inteiro no padrão brasileiro (ex.: 1.234). */
 const formatNumber = value => Number(value ?? 0).toLocaleString('pt-BR')
 
-/** Formata um percentual com 1 casa decimal (ex.: 87,5%); sem valor, devolve "-". */
 const formatPercent = value => (value === null || value === undefined || Number.isNaN(Number(value)))
   ? '-'
   : `${Number(value).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`
 
-/** Traduz o código da situação (active, trial...) para o rótulo exibido (Ativa, Trial...). */
 const statusLabel = code => SUBSCRIPTION_STATUS_META[code]?.label ?? code ?? '-'
 
-// Texto dos filtros aplicados à lista de instituições, mostrado no cabeçalho.
 const filtersLabel = computed(() => {
   const parts = []
 
@@ -337,7 +331,6 @@ const filtersLabel = computed(() => {
   return parts.length ? parts.join(', ') : 'Nenhum'
 })
 
-// Linhas da tabela de indicadores, com os mesmos números dos cards do painel.
 const kpiRows = computed(() => {
   const value = kpis.value ?? {}
   const revenueChange = value.revenue?.change_pct
@@ -373,13 +366,8 @@ const kpiRows = computed(() => {
   ]
 })
 
-/** Extrai o conteúdo útil da resposta do axios (`data.data`, senão `data`). */
 const getData = response => response?.data?.data ?? response?.data
 
-/**
- * Busca TODAS as instituições que atendem aos filtros (GET /AdminOverview/Institutions),
- * percorrendo as páginas de 100 em 100.
- */
 const fetchAllInstitutions = async () => {
   const all = []
   let page = 1
@@ -396,10 +384,8 @@ const fetchAllInstitutions = async () => {
   return all
 }
 
-/** Abre a janela de impressão do navegador (onde dá para "Salvar como PDF"). */
 const print = () => window.print()
 
-/** Volta para a página anterior do histórico; se não houver, vai para o painel administrativo. */
 const goBack = () => {
   if (window.history.state?.back)
     router.back()
@@ -407,10 +393,6 @@ const goBack = () => {
     router.push({ name: 'admin-overview' })
 }
 
-/**
- * Carrega em paralelo indicadores, gráficos e a lista completa de instituições do período e filtros da URL.
- * Se qualquer parte falhar, marca `error` (o que impede a impressão automática).
- */
 const loadReport = async () => {
   loading.value = true
   error.value = false
@@ -441,9 +423,7 @@ const loadReport = async () => {
 
 const previousTitle = document.title
 
-// Ao abrir a tela, troca o título da aba, carrega os dados e, se não houver erro, abre a impressão automaticamente.
 onMounted(async () => {
-  // O título vira o nome sugerido do arquivo ao "Salvar como PDF"
   document.title = `painel-administrativo-${period}-${new Date().toLocaleDateString('sv-SE')}`
   window.addEventListener('afterprint', () => { document.title = previousTitle }, { once: true })
   await loadReport()
@@ -454,7 +434,6 @@ onMounted(async () => {
   }
 })
 
-// Ao sair da tela, restaura o título original da aba.
 onBeforeUnmount(() => { document.title = previousTitle })
 </script>
 

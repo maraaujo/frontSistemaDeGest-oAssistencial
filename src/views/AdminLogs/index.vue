@@ -32,7 +32,6 @@
 
         <VDivider />
 
-        <!-- Filtros -->
         <VCardText class="pa-6">
           <VForm @submit.prevent="search">
             <VRow>
@@ -177,7 +176,6 @@
       </VCard>
     </VCol>
 
-    <!-- Detalhes de um registro -->
     <VDialog
       v-model="detailsOpen"
       max-width="640"
@@ -334,7 +332,6 @@ const readPage = response => {
   }
 }
 
-// Busca os logs de auditoria com base nos filtros e na página atual, atualizando a lista e a paginação.
 const loadLogs = async () => {
   loading.value = true
   try {
@@ -368,7 +365,6 @@ const search = () => {
   loadLogs()
 }
 
-/
 const clearFilters = () => {
   filters.value = emptyFilters()
   pagination.value.page = 1

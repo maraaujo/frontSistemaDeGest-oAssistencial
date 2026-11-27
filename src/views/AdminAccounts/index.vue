@@ -254,9 +254,6 @@ const filteredAccounts = computed(() => {
     .some(value => String(value ?? '').toLocaleLowerCase('pt-BR').includes(term)))
 })
 
-/**
- * Busca todas as contas de acesso e as normaliza para a tabela.
- */
 const loadAccounts = async () => {
   loading.value = true
   try {
@@ -289,10 +286,6 @@ const loadInstitutions = async () => {
   }
 }
 
-/**
- * Abre o diálogo
-
- */
 const openEdit = item => {
   selectedAccount.value = item
   model.value = {
@@ -306,9 +299,6 @@ const openEdit = item => {
   editDialog.value = true
 }
 
-/**
- * Fecha o diálogo de edição (exceto enquanto está salvando), esconde a senha e limpa as mensagens de validação.
- */
 const closeEdit = () => {
   if (saving.value) return
   editDialog.value = false
@@ -316,11 +306,6 @@ const closeEdit = () => {
   formRef.value?.resetValidation()
 }
 
-/**
- * Valida o formulário e atualiza a conta (PUT /LoginAccount/Update/{id}).
- * Envia nome, e-mail em minúsculas, tipo de usuário e instituição; a senha só vai no envio se foi preenchida.
- * Usuário que não é admin da plataforma sempre envia a própria instituição. Depois recarrega a lista.
- */
 const saveAccount = async () => {
   if (saving.value) return
 
@@ -332,8 +317,6 @@ const saveAccount = async () => {
   }
 
   try {
-    // O backend localiza a conta pelo `id` do corpo e lê o nome em `name`
-    // (UpdateLoginAccountDTO). Sem esses dois campos a edição era sempre recusada.
     const payload = {
       id: Number(model.value.id),
       name: model.value.nome.trim(),
@@ -356,17 +339,11 @@ const saveAccount = async () => {
   }
 }
 
-/**
- * Guarda a conta escolhida e abre o diálogo de confirmação de exclusão.
- */
 const openDelete = item => {
   selectedAccount.value = item
   deleteDialog.value = true
 }
 
-/**
- * Exclui a conta selecionada (DELETE /LoginAccount/DeleteLoginAccount/{id}), fecha o diálogo e recarrega a lista.
- */
 const removeAccount = async () => {
   if (!selectedAccount.value?.id || deleting.value) return
   deleting.value = true
@@ -385,7 +362,6 @@ const removeAccount = async () => {
   }
 }
 
-// Ao abrir a tela, carrega instituições e contas de acesso ao mesmo tempo.
 onMounted(async () => {
   await Promise.all([loadInstitutions(), loadAccounts()])
 })

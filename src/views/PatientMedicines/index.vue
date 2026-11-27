@@ -410,19 +410,12 @@ const administrationForm = ref({
   observations: '',
 })
 
-/**
- * Converte um Date para "aaaa-mm-ddTHH:mm" no fuso local, formato aceito pelo
- * input datetime-local (usado para pré-preencher a data/hora da administração).
- */
 const toDateTimeLocal = date => {
   const offset = date.getTimezoneOffset() * 60_000
 
   return new Date(date.getTime() - offset).toISOString().slice(0, 16)
 }
 
-/**
- * Formata uma data no padrão brasileiro (dd/mm/aaaa); retorna "-" se vazia.
- */
 const formatDate = value => {
   if (!value)
     return '-'
@@ -430,9 +423,6 @@ const formatDate = value => {
   return new Date(value).toLocaleDateString('pt-BR')
 }
 
-/**
- * Exibe só "HH:mm" de um horário em texto (ex.: "08:00:00" vira "08:00"); retorna "-" se vazio.
- */
 const formatTime = value => {
   if (!value)
     return '-'
@@ -443,10 +433,6 @@ const formatTime = value => {
   return value
 }
 
-/**
- * Navega para a edição do medicamento programado. Aceita a linha da tabela
- * (inclusive no formato `{ raw }` do Vuetify) ou o id direto; sem id, mostra erro.
- */
 const goToEdit = async itemOrId => {
   const item = itemOrId?.raw ?? itemOrId
   const id = typeof item === 'object' ? item?.id : item
@@ -464,28 +450,16 @@ const goToEdit = async itemOrId => {
 }
 
 
-// Estado e fluxo de confirmação para exclusão
 const showDeleteDialog = ref(false)
 const offerToDelete = ref(null)
 const deleting = ref(false)
 
-/**
- * Guarda o id do registro a excluir e abre o diálogo de confirmação de exclusão.
- */
 const confirmDeleteOffer = id => {
   offerToDelete.value = id
   showDeleteDialog.value = true
 }
 
-/**
- * Exclui o medicamento programado (`medicinePatientClinicalConditionsApi.remove`) usando o
- * id recebido ou o guardado na confirmação; depois recarrega a lista e fecha o diálogo.
- * Apesar do nome "Offer", remove a prescrição de medicamento do acolhido.
- */
 const deleteOffer = async id => {
-  // O botão do diálogo chama `deleteOffer()` sem argumento e usa o id guardado na
-  // confirmação. Só vale como id um número/texto: se o Vue passar o evento de clique
-  // (quando o handler é ligado sem parênteses), ele é ignorado.
   const deleteId = typeof id === 'number' || typeof id === 'string' ? id : offerToDelete.value
 
   if (deleteId === null || deleteId === undefined || deleteId === '') {
@@ -513,57 +487,34 @@ const deleteOffer = async id => {
 }
 
 
-// Métodos assíncronos
-/**
- * Aplica os filtros: volta para a página 1 e recarrega a lista de medicamentos programados.
- */
 const submit = async () => {
   paginationData.value.page = 1
   await getMedicinePatientClinicalCondicions()
 }
 
-/**
- * Troca a página da paginação e recarrega a lista.
- * @param {number|string} page Número da nova página.
- */
 const changePage = async page => {
   paginationData.value.page = Number(page)
   await getMedicinePatientClinicalCondicions()
 }
 
-/**
- * Busca todos os medicamentos (`medicinesApi.getAll`) para o filtro da tela.
- */
 const getMedicines = async () => {
   const ret = await medicinesApi.getAll()
 
   listMedicine.value = ret.data.data ?? ret.data
 }
 
-/**
- * Busca todos os acolhidos (`patientsApi.getAll`) para o filtro da tela.
- */
 const getPatients = async () => {
   const ret = await patientsApi.getAll()
 
   listPatient.value = ret.data.data ?? ret.data
 }
 
-/**
- * Busca todos os funcionários (`employeesApi.getAll`) para o filtro de responsável.
- */
 const getListEmployees = async () => {
   const ret = await employeesApi.getAll()
 
   listResponsibleEmployee.value = ret.data.data ?? ret.data
 }
 
-/**
- * Busca a página atual de medicamentos programados com os filtros
- * (`medicinePatientClinicalConditionsApi.filter`). Aceita vários formatos de resposta
- * para achar a lista e os dados de paginação (itens por página, total e páginas).
- * Em erro, limpa a lista e mostra toast.
- */
 const getMedicinePatientClinicalCondicions = async () => {
   loadingmedicinePatientClinicalConditions.value = true
   filtermodel.value.page = paginationData.value.page
@@ -630,10 +581,6 @@ const getMedicinePatientClinicalCondicions = async () => {
   }
 }
 
-/**
- * Abre o diálogo de registrar administração para a linha escolhida, com status
- * "Administrado", data/hora atual e observações vazias.
- */
 const openAdministrationDialog = item => {
   selectedItem.value = item
   administrationForm.value = {
@@ -644,10 +591,6 @@ const openAdministrationDialog = item => {
   administrationDialog.value = true
 }
 
-/**
- * Fecha o diálogo de administração e limpa a validação do formulário;
- * não fecha enquanto o registro estiver sendo salvo.
- */
 const closeAdministrationDialog = () => {
   if (savingAdministration.value)
     return
@@ -656,12 +599,6 @@ const closeAdministrationDialog = () => {
   administrationFormRef.value?.resetValidation()
 }
 
-/**
- * Valida o diálogo e registra a administração do medicamento
- * (`medicationAdministrationsApi.create`) com status, data/hora administrada e observações.
- * O horário previsto enviado é o dia da administração com o horário planejado da prescrição.
- * Se der certo, fecha o diálogo e recarrega a lista.
- */
 const saveAdministration = async () => {
   const validation = await administrationFormRef.value?.validate()
 
@@ -674,17 +611,9 @@ const saveAdministration = async () => {
   savingAdministration.value = true
 
   try {
-    // O input datetime-local devolve "aaaa-mm-ddTHH:mm" já no horário local. Ele é
-    // enviado assim (só acrescentando os segundos), sem toISOString(): o backend
-    // trabalha com o horário de parede de São Paulo, e converter para UTC somaria
-    // 3 horas (uma dose das 22:30 seria gravada como 01:30 do dia seguinte).
     const administeredLocal = administrationForm.value.administeredDateTime
     const administeredDateTime = administeredLocal.length === 16 ? `${administeredLocal}:00` : administeredLocal
 
-    // Horário previsto = dia da administração + horário planejado da prescrição.
-    // (Antes ia a data de início da prescrição, igual em todos os registros: o
-    // backend recusava a segunda dose por "já existe nesse horário".)
-    // Sem horário planejado, vai 00:00 e o backend deriva o horário da prescrição.
     const plannedTime = formatTime(selectedItem.value.administrationTime)
     const scheduledDateTime = `${administeredLocal.slice(0, 10)}T${plannedTime === '-' ? '00:00' : plannedTime}:00`
 
@@ -713,7 +642,6 @@ const saveAdministration = async () => {
   }
 }
 
-// Ao abrir a tela, carrega a lista de medicamentos programados e as opções dos filtros.
 onMounted(() => {
   getMedicinePatientClinicalCondicions(),
   getMedicines(),

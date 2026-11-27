@@ -26,7 +26,6 @@
 
         <VDivider />
 
-        <!-- O que existe hoje no sistema -->
         <VCardText class="pa-6 pb-0">
           <div class="text-subtitle-2 text-medium-emphasis mb-3">
             Registros cadastrados hoje (todas as instituições)
@@ -65,7 +64,6 @@
           </VAlert>
         </VCardText>
 
-        <!-- Uma área de perigo por ação -->
         <VCardText class="pa-6 d-flex flex-column gap-4">
           <VCard
             v-for="action in actions"
@@ -114,7 +112,6 @@
       </VCard>
     </VCol>
 
-    <!-- Diálogo de confirmação (o mesmo para as três ações) -->
     <VDialog
       v-model="confirmOpen"
       max-width="540"
@@ -196,10 +193,6 @@ const confirmText = ref('')
 const running = ref(false)
 const selectedAction = ref(null)
 
-/**
- * As três limpezas disponíveis. Cada uma informa o que apaga, o que mantém, a palavra que o
- * administrador precisa digitar para confirmar e a chamada de API que executa a exclusão.
- */
 const actions = [
   {
     key: 'scheduled-medicines',
@@ -239,9 +232,6 @@ const actions = [
   },
 ]
 
-/**
- * Contadores exibidos no topo, na ordem em que aparecem na tela.
- */
 const summaryItems = computed(() => {
   const data = summary.value ?? {}
   const count = key => Number(data[key]) || 0
@@ -258,16 +248,11 @@ const summaryItems = computed(() => {
   ]
 })
 
-/** Só libera o botão de confirmar quando a palavra digitada é exatamente a pedida. */
 const confirmationMatches = computed(() =>
   !!selectedAction.value
   && confirmText.value.trim().toUpperCase() === selectedAction.value.confirmWord,
 )
 
-/**
- * Carrega a contagem de registros de cada tabela (todas as instituições).
- * Em erro, a tela mostra um aviso no lugar dos contadores e as ações continuam disponíveis.
- */
 const loadSummary = async () => {
   loadingSummary.value = true
   try {
@@ -283,17 +268,12 @@ const loadSummary = async () => {
   }
 }
 
-/** Abre o diálogo de confirmação para a ação escolhida, com o campo de digitação vazio. */
 const openConfirm = action => {
   selectedAction.value = action
   confirmText.value = ''
   confirmOpen.value = true
 }
 
-/**
- * Executa a limpeza confirmada, mostra a mensagem devolvida pelo backend (quantos registros
- * foram removidos) e atualiza os contadores.
- */
 const runSelectedAction = async () => {
   if (!confirmationMatches.value || running.value)
     return

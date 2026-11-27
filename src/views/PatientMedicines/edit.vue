@@ -283,6 +283,10 @@ const extractList = response => {
  * nome/descrição disponível ou "Condição #id" como último recurso.
  */
 const getConditionTitle = item => {
+  // Na lista por acolhido, a API devolve o nome da condição direto no campo `clinicalCondition` (texto).
+  if (typeof item.clinicalCondition === 'string' && item.clinicalCondition)
+    return item.clinicalCondition
+
   return item.clinicalConditionName
     ?? item.clinicalCondition?.name
     ?? item.clinicalCondition?.description
@@ -292,8 +296,8 @@ const getConditionTitle = item => {
 }
 
 /**
- * Busca as condições clínicas do acolhido informado (`patientClinicalConditionsApi.filter`,
- * página 1) e monta as opções do select. Sem acolhido, limpa a lista. Em erro, mostra toast.
+ * Busca as condições clínicas do acolhido informado (`patientClinicalConditionsApi.getByPatientId`)
+ * e monta as opções do select. Sem acolhido, limpa a lista. Em erro, mostra toast.
  * @param {number} patientId Id do acolhido.
  */
 const loadPatientConditions = async patientId => {
@@ -305,12 +309,11 @@ const loadPatientConditions = async patientId => {
   loadingConditions.value = true
 
   try {
-    const ret = await patientClinicalConditionsApi.filter({
-      page: 1,
-      patientId,
-    })
+    const ret = await patientClinicalConditionsApi.getByPatientId(patientId)
 
-    const conditions = extractList(ret)
+    // A API devolve a lista de vínculos do acolhido; se vier um único objeto, vira lista de um item.
+    const body = ret?.data?.data ?? ret?.data
+    const conditions = Array.isArray(body) ? body : body?.$values ?? (body?.id ? [body] : [])
 
     patientConditionOptions.value = conditions.map(item => ({
       id: Number(item.id),
@@ -386,8 +389,22 @@ const loadMedicinePatientClinicalCondition = async () => {
   if (!record)
     throw new Error('Registro não encontrado.')
 
+  // A prescrição não guarda o acolhido: ela aponta para o vínculo "acolhido + condição clínica"
+  // (patientClinicalConditionId), e é esse vínculo que diz de qual acolhido se trata. Se a API não
+  // mandar o acolhido junto, busca o vínculo para descobrir.
+  let patientId = Number(record.patientId ?? record.patientClinicalCondition?.patientId) || null
+
+  if (!patientId && record.patientClinicalConditionId) {
+    const linkResponse = await patientClinicalConditionsApi.getById(record.patientClinicalConditionId)
+    const link = linkResponse?.data?.data ?? linkResponse?.data
+
+    patientId = Number(link?.patientId) || null
+  }
+
+  record.patientId = patientId
+
   model.id = Number(record.id)
-  model.patientId = Number(record.patientId)
+  model.patientId = patientId
   model.medicineId = Number(record.medicineId)
   model.patientClinicalConditionId = Number(record.patientClinicalConditionId)
   model.prescribedDosage = record.prescribedDosage ?? ''

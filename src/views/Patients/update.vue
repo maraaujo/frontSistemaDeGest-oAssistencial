@@ -563,7 +563,7 @@
                       color="primary"
                       prepend-icon="mdi-content-save"
                       :loading="saving"
-                      :disabled="loadingOptions"
+                      :disabled="loadingOptions || patientDataFailed"
                     >
                       Salvar alterações
                     </VBtn>
@@ -599,6 +599,8 @@ const loading = ref(true)
 const loadingOptions = ref(false)
 const saving = ref(false)
 const loadError = ref('')
+
+const patientDataFailed = ref(false)
 
 const currentStep = ref(1)
 
@@ -837,6 +839,7 @@ const loadPatient = async () => {
   } catch (error) {
     console.error('Erro ao carregar acolhido:', error)
     loadError.value = 'Não foi possível carregar os dados do acolhido.'
+    patientDataFailed.value = true
   }
 }
 
@@ -854,6 +857,8 @@ const loadPatientClinicalConditions = async () => {
     }))
   } catch (error) {
     console.error('Erro ao carregar condições clínicas do acolhido:', error)
+    loadError.value = 'Não foi possível carregar as condições clínicas do acolhido. Recarregue a página antes de salvar.'
+    patientDataFailed.value = true
   }
 }
 
@@ -934,6 +939,12 @@ const removeScheduledMedicine = index => model.value.scheduledMedicines.splice(i
 const cancel = () => router.push({ name: 'patient-details', params: { id: model.value.id || route.params.id } })
 
 const submit = async () => {
+  if (patientDataFailed.value) {
+    toast.error('Os dados do acolhido não carregaram por completo. Recarregue a página antes de salvar.')
+
+    return
+  }
+
   const validation = await formRef.value?.validate()
 
   if (!validation?.valid) {

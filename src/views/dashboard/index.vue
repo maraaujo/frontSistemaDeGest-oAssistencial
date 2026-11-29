@@ -427,6 +427,7 @@ const loadAppointments = async () => {
   }
 }
 
+//lembretes da medicação
 const loadMedicineReminders = async () => {
   try {
     const data = getResponseData(await medicationAdministrationsApi.getMedicineReminders())

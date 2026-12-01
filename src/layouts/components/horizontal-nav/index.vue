@@ -3,13 +3,15 @@ import { useLocale } from 'vuetify'
 import { PerfectScrollbar } from 'vue3-perfect-scrollbar'
 import HorizontalNavGroup from '@/layouts/components/horizontal-nav/HorizontalNavGroup.vue'
 import HorizontalNavLink from '@/layouts/components/horizontal-nav/HorizontalNavLink.vue'
-import { isAnyChildActive } from '@/layouts/components/utils'
+import { filterNavByAccess, isAnyChildActive } from '@/layouts/components/utils'
 import horizontalItem from '@/menus/horizontal'
 import 'vue3-perfect-scrollbar/dist/vue3-perfect-scrollbar.css'
 import { useAppConfig } from '@/composable/useAppConfig'
 
 const { t } = useLocale()
 const { isNavbarFixed } = useAppConfig()
+
+const visibleHorizontalItems = computed(() => filterNavByAccess(horizontalItem))
 
 const resolveNavLinkGroup = computed(() => {
   return navItem => {
@@ -31,7 +33,7 @@ const resolveNavLinkGroup = computed(() => {
       class="horizontal-nav d-flex gap-2"
     >
       <template
-        v-for="item in horizontalItem"
+        v-for="item in visibleHorizontalItems"
         :key="item.name"
       >
         <VBtn

@@ -1,14 +1,13 @@
 <script setup>
 import Logo from '@/components/Logo.vue'
 import { useAppConfig } from '@/composable/useAppConfig'
-import { isGroupActive } from '@/layouts/components/utils'
+import { filterNavByAccess, isGroupActive } from '@/layouts/components/utils'
 import VerticalNavGroup from '@/layouts/components/vertical-nav/VerticalNavGroup.vue'
 import VerticalNavLink from '@/layouts/components/vertical-nav/VerticalNavLink.vue'
 import verticalItems from '@/menus/vertical'
 import { PerfectScrollbar } from 'vue3-perfect-scrollbar'
 import 'vue3-perfect-scrollbar/dist/vue3-perfect-scrollbar.css'
 import { useLocale } from 'vuetify'
-import auth from '@/auth'
 
 const props = defineProps({
   isDrawerOpen: {
@@ -23,20 +22,7 @@ const { t } = useLocale()
 const { isVerticalMenuMini, isSemiDark, skins } = useAppConfig()
 const OpenedGroup = ref([])
 
-const visibleVerticalItems = computed(() => {
-  const currentUser = auth.getUserStorage()
-
-  const isPlatformAdmin = !!currentUser
-    && (currentUser.institutionId === null || currentUser.institutionId === undefined)
-
-  if (isPlatformAdmin)
-    return verticalItems
-
-  return verticalItems.filter(item =>
-    item.heading !== 'Administração'
-    && !(item.to?.name ?? '').startsWith('admin-'),
-  )
-})
+const visibleVerticalItems = computed(() => filterNavByAccess(verticalItems))
 
 const resolveNavLinkGroup = computed(() => {
   return navItem => navItem.children ? VerticalNavGroup : VerticalNavLink

@@ -1,4 +1,19 @@
+import auth from '@/auth'
 import { useRoute } from 'vue-router'
+
+// Mantém só os itens que o perfil logado pode acessar e remove cabeçalhos que ficaram sem itens
+export const filterNavByAccess = navList => {
+  const user = auth.getUserStorage()
+  const allowed = navList.filter(item => auth.canAccess(item.access, user))
+
+  return allowed.filter((item, index) => {
+    if (!item.heading)
+      return true
+    const next = allowed[index + 1]
+
+    return !!next && !next.heading
+  })
+}
 
 export const isAnyChildActive = item => {
   const route = useRoute()

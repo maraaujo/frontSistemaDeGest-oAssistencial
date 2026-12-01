@@ -45,11 +45,13 @@ export default [
     name: 'Departamentos',
     icon: 'mdi-office-building-outline',
     to: { name: 'departamentos' },
+    access: 'institutionAdmin',
   },
   {
     name: 'Funcionários',
     icon: 'mdi-account-tie',
     to: { name: 'employees' },
+    access: 'institutionAdmin',
   },
   {
     name: 'Histórico de medicação',
@@ -71,16 +73,19 @@ export default [
     name: 'Painel Administrativo',
     icon: 'mdi-view-dashboard-variant-outline',
     to: { name: 'admin-overview' },
+    access: 'platformAdmin',
   },
   {
     name: 'Contas de acesso',
     icon: 'mdi-account-key-outline',
     to: { name: 'admin-accounts' },
+    access: 'institutionAdmin',
   },
 
   {
     name: 'Logs de auditoria',
     icon: 'mdi-text-box-search-outline',
     to: { name: 'admin-logs' },
+    access: 'platformAdmin',
   },
 ]

@@ -178,7 +178,7 @@ const router = useRouter()
 const currentUser = auth.getUserStorage()
 
 
-const isPlatformAdmin = computed(() => currentUser?.institutionId === null)
+const isPlatformAdmin = computed(() => auth.isPlatformAdmin(currentUser))
 const loading = ref(false)
 const loadingInstitutions = ref(false)
 const saving = ref(false)
@@ -257,7 +257,12 @@ const filteredAccounts = computed(() => {
 const loadAccounts = async () => {
   loading.value = true
   try {
-    accounts.value = extractList(responseData(await loginAccountsApi.getAll())).map(normalizeAccount)
+    const items = extractList(responseData(await loginAccountsApi.getAll())).map(normalizeAccount)
+
+    // administrador da instituição só gerencia as contas da própria instituição
+    accounts.value = isPlatformAdmin.value
+      ? items
+      : items.filter(item => Number(item.institutionId) === Number(currentUser?.institutionId))
   } catch (error) {
     console.error('Erro ao carregar usuários:', error)
     toast.error('Não foi possível carregar os usuários com acesso.')

@@ -121,31 +121,31 @@ const router = createRouter({
   path: '/departamentos',
   name: 'departamentos',
   component: () => import('@/views/Departments/index.vue'),
-  meta: { requiresAuth: true, layout: 'content', },
+  meta: { requiresAuth: true, access: 'institutionAdmin', layout: 'content', },
 },
 {
   path: '/employees',
   name: 'employees',
   component: () => import('@/views/Employees/index.vue'),
-  meta: { requiresAuth: true, layout: 'content', },
+  meta: { requiresAuth: true, access: 'institutionAdmin', layout: 'content', },
 },
 {
   path: '/employees-new',
   name: 'employees-new',
   component: () => import('@/views/Employees/create.vue'),
-  meta: { requiresAuth: true, layout: 'content', },
+  meta: { requiresAuth: true, access: 'institutionAdmin', layout: 'content', },
 },
 {
   path: '/employees/details/:id',
   name: 'employees-details',
   component: () => import('@/views/Employees/details.vue'),
-  meta: { requiresAuth: true, layout: 'content', },
+  meta: { requiresAuth: true, access: 'institutionAdmin', layout: 'content', },
 },
 {
   path: '/employees/update/:id',
   name: 'employees-update',
   component: () => import('@/views/Employees/update.vue'),
-  meta: { requiresAuth: true, layout: 'content', },
+  meta: { requiresAuth: true, access: 'institutionAdmin', layout: 'content', },
 },
 {
   path: '/administered-medicines-history',
@@ -194,37 +194,37 @@ const router = createRouter({
   path: '/admin/overview',
   name: 'admin-overview',
   component: () => import('@/views/AdminOverview/index.vue'),
-  meta: { requiresAuth: true, superAdmin: true, layout: 'content', },
+  meta: { requiresAuth: true, access: 'platformAdmin', layout: 'content', },
 },
 {
   path: '/admin/overview/print',
   name: 'admin-overview-print',
   component: () => import('@/views/AdminOverview/print.vue'),
-  meta: { requiresAuth: true, superAdmin: true, layout: 'blank', },
+  meta: { requiresAuth: true, access: 'platformAdmin', layout: 'blank', },
 },
 {
   path: '/admin/accounts',
   name: 'admin-accounts',
   component: () => import('@/views/AdminAccounts/index.vue'),
-  meta: { requiresAuth: true, superAdmin: true, layout: 'content', },
+  meta: { requiresAuth: true, access: 'institutionAdmin', layout: 'content', },
 },
 {
   path: '/admin/accounts/new',
   name: 'admin-account-new',
   component: () => import('@/views/AdminAccounts/Create.vue'),
-  meta: { requiresAuth: true, superAdmin: true, layout: 'content', },
+  meta: { requiresAuth: true, access: 'institutionAdmin', layout: 'content', },
 },
 {
   path: '/admin/maintenance',
   name: 'admin-maintenance',
   component: () => import('@/views/AdminMaintenance/index.vue'),
-  meta: { requiresAuth: true, superAdmin: true, layout: 'content', },
+  meta: { requiresAuth: true, access: 'platformAdmin', layout: 'content', },
 },
 {
   path: '/admin/logs',
   name: 'admin-logs',
   component: () => import('@/views/AdminLogs/index.vue'),
-  meta: { requiresAuth: true, superAdmin: true, layout: 'content', },
+  meta: { requiresAuth: true, access: 'platformAdmin', layout: 'content', },
 },
 
 {
@@ -267,13 +267,8 @@ router.beforeEach(to => {
   if (to.meta?.requiresAuth && !isLoggedIn)
     return { name: 'login', query: { redirect: to.fullPath } }
 
-  if (to.meta?.superAdmin) {
-    const user = auth.getUserStorage()
-    const isPlatformAdmin = !!user && (user.institutionId === null || user.institutionId === undefined)
-
-    if (!isPlatformAdmin)
-      return { name: 'home' }
-  }
+  if (to.meta?.access && !auth.canAccess(to.meta.access))
+    return { name: 'home' }
 
   if (isLoggedIn && to.name === 'login')
     return { name: 'patient-reminders' }

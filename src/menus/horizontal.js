@@ -34,6 +34,7 @@ export default [
     name: 'Funcionários',
     icon: 'mdi-account-tie',
     to: { name: 'employees' },
+    access: 'institutionAdmin',
   },
   {
     name: 'Medicamentos',

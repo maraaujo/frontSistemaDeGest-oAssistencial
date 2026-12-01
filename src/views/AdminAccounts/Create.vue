@@ -162,7 +162,7 @@ const showPassword = ref(false)
 const showPasswordConfirmation = ref(false)
 const currentUser = auth.getUserStorage()
 
-const isPlatformAdmin = computed(() => currentUser?.institutionId === null)
+const isPlatformAdmin = computed(() => auth.isPlatformAdmin(currentUser))
 
 const emptyModel = () => ({
   nome: '',

@@ -149,6 +149,26 @@ async logIn(email, password) {
     }
   },
 
+  // Administrador da plataforma: conta sem instituição vinculada
+  isPlatformAdmin(user = this.getUserStorage()) {
+    return !!user && (user.institutionId === null || user.institutionId === undefined);
+  },
+
+  // Administrador da instituição: conta vinculada a uma instituição com perfil Administrador
+  isInstitutionAdmin(user = this.getUserStorage()) {
+    return !!user
+      && !this.isPlatformAdmin(user)
+      && String(user.userType ?? "").trim().toLowerCase() === "administrador";
+  },
+
+  // access: undefined (todos), 'institutionAdmin' ou 'platformAdmin'
+  canAccess(access, user = this.getUserStorage()) {
+    if (!access) return true;
+    if (access === "platformAdmin") return this.isPlatformAdmin(user);
+    if (access === "institutionAdmin") return this.isPlatformAdmin(user) || this.isInstitutionAdmin(user);
+    return false;
+  },
+
   saveUserStorage(user) {
     try {
       sessionStorage.setItem(keySession, JSON.stringify(user));

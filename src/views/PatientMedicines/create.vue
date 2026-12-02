@@ -53,7 +53,7 @@
 
               <VCol cols="12" md="4">
                 <VAutocomplete v-model="model.responsibleEmployeeId" label="Responsável pela administração"
-                  :items="employeeOptions" item-title="title" item-value="id" :loading="loadingOptions"
+                  :items="employeeOptions" item-title="title" item-value="id" item-props="props" :loading="loadingOptions"
                   :rules="requiredRules" clearable />
               </VCol>
 
@@ -147,6 +147,7 @@
 <script setup>
 import { clinicalConditionsApi } from '@/api/clinical-conditions-api'
 import { employeesApi } from '@/api/employees-api'
+import { employeeItemProps } from '@/utils/employees'
 import { medicinePatientClinicalConditionsApi } from '@/api/medicine-patient-clinical-conditions-api'
 import { medicinesApi } from '@/api/medicines-api'
 import { patientsApi } from '@/api/patients-api'
@@ -273,6 +274,7 @@ const loadOptions = async () => {
     employeeOptions.value = dedupeById(getList(employeesRet).map(item => ({
       id: Number(item.id),
       title: item.name ?? item.fullName ?? `Responsável #${item.id}`,
+      props: employeeItemProps(item),
     })))
   } catch (error) {
     console.error(error)

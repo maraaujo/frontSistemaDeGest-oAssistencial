@@ -3,7 +3,7 @@
     <VCardTitle class="d-flex align-center gap-3 pa-6"><VAvatar color="primary" variant="tonal"><VIcon icon="mdi-calendar-edit" /></VAvatar><div><div class="text-h5 font-weight-bold">Editar agendamento</div><div class="text-body-2 text-medium-emphasis">Atualize as informações do agendamento.</div></div></VCardTitle>
     <VDivider /><VCardText class="pa-6"><VProgressLinear v-if="loading" indeterminate class="mb-6" /><VForm v-else ref="formRef" @submit.prevent="submit"><div class="text-h6 mb-6">Dados do agendamento</div><VRow>
       <VCol cols="12" md="6"><VAutocomplete v-model="model.patientId" label="Paciente" :items="patients" item-title="name" item-value="id" :rules="requiredRules" /></VCol>
-      <VCol cols="12" md="6"><VAutocomplete v-model="model.responsible" label="Funcionário responsável" :items="employees" item-title="name" item-value="name" :rules="requiredRules" /></VCol>
+      <VCol cols="12" md="6"><VAutocomplete v-model="model.responsible" label="Funcionário responsável" :items="employees" item-title="name" item-value="name" item-props="props" :rules="requiredRules" /></VCol>
       <VCol cols="12" md="6"><VTextField v-model="model.dateTime" label="Data e hora do agendamento" type="datetime-local" :rules="requiredRules" /></VCol>
       <VCol cols="12" md="6"><VTextField v-model="model.appointmentType" label="Tipo de agendamento" :rules="requiredRules" /></VCol>
       <VCol cols="12" md="6"><VSelect v-model="model.status" label="Status" :items="statusOptions" :rules="requiredRules" /></VCol>
@@ -16,6 +16,7 @@
 <script setup>
 import { appointmentsApi } from '@/api/appointments-api';
 import { employeesApi } from '@/api/employees-api';
+import { employeeItemProps } from '@/utils/employees';
 import { patientsApi } from '@/api/patients-api';
 import auth from '@/auth';
 import { ensureSuccessfulResponse } from '@/utils/apiResponse';
@@ -37,7 +38,7 @@ const toInputDateTime = value => value ? new Date(new Date(value).getTime() - ne
 const load = async () => {
   try {
     const [patientResponse, employeeResponse, appointmentResponse] = await Promise.all([patientsApi.getAll(), employeesApi.getAll(), appointmentsApi.getById(route.params.id)])
-    patients.value = getList(getData(patientResponse), 'patients'); employees.value = getList(getData(employeeResponse), 'employees')
+    patients.value = getList(getData(patientResponse), 'patients'); employees.value = getList(getData(employeeResponse), 'employees').map(item => ({ ...item, props: employeeItemProps(item) }))
     const item = getData(appointmentResponse)
     model.value = { ...model.value, ...item, id: item.id ?? Number(route.params.id), patientId: item.patientId ?? item.idPatient, responsible: item.responsible ?? item.employeeName ?? item.responsibleEmployeeName, dateTime: toInputDateTime(item.dateTime ?? item.appointmentDate ?? item.date) }
   } catch (error) {

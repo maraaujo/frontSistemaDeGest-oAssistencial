@@ -4,7 +4,7 @@
     <VDivider />
     <VCardText class="pa-6"><VForm ref="formRef" @submit.prevent="submit"><div class="text-h6 mb-6">Dados do agendamento</div><VRow>
       <VCol cols="12" md="6"><VAutocomplete v-model="model.patientId" label="Paciente" :items="patients" item-title="name" item-value="id" :rules="requiredRules" :loading="loadingOptions" /></VCol>
-      <VCol cols="12" md="6"><VAutocomplete v-model="model.responsible" label="Funcionário responsável" :items="employees" item-title="name" item-value="name" :rules="requiredRules" :loading="loadingOptions" /></VCol>
+      <VCol cols="12" md="6"><VAutocomplete v-model="model.responsible" label="Funcionário responsável" :items="employees" item-title="name" item-value="name" item-props="props" :rules="requiredRules" :loading="loadingOptions" /></VCol>
       <VCol cols="12" md="6"><VTextField v-model="model.dateTime" label="Data e hora do agendamento" type="datetime-local" :rules="requiredRules" /></VCol>
       <VCol cols="12" md="6"><VTextField v-model="model.appointmentType" label="Tipo de agendamento" :rules="requiredRules" /></VCol>
       <VCol cols="12" md="6"><VSelect v-model="model.status" label="Status" :items="statusOptions" :rules="requiredRules" /></VCol>
@@ -17,6 +17,7 @@
 <script setup>
 import { appointmentsApi } from '@/api/appointments-api';
 import { employeesApi } from '@/api/employees-api';
+import { employeeItemProps } from '@/utils/employees';
 import { patientsApi } from '@/api/patients-api';
 import auth from '@/auth';
 import { ensureSuccessfulResponse } from '@/utils/apiResponse';
@@ -43,7 +44,7 @@ const loadOptions = async () => {
   try {
     const [patientResponse, employeeResponse] = await Promise.all([patientsApi.getAll(), employeesApi.getAll()])
     patients.value = getList(getData(patientResponse), 'patients')
-    employees.value = getList(getData(employeeResponse), 'employees')
+    employees.value = getList(getData(employeeResponse), 'employees').map(item => ({ ...item, props: employeeItemProps(item) }))
   } catch (error) {
     console.error('Erro ao carregar opções do agendamento:', error)
     toast.error('Não foi possível carregar pacientes e funcionários.')

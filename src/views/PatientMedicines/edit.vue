@@ -80,6 +80,7 @@
                   :items="employeeOptions"
                   item-title="title"
                   item-value="id"
+                  item-props="props"
                   :loading="loading"
                   :rules="requiredRules"
                   clearable
@@ -173,6 +174,7 @@
 
 <script setup>
 import { employeesApi } from '@/api/employees-api'
+import { employeeItemProps } from '@/utils/employees'
 import { medicinePatientClinicalConditionsApi } from '@/api/medicine-patient-clinical-conditions-api'
 import { medicinesApi } from '@/api/medicines-api'
 import { patientClinicalConditionsApi } from '@/api/patient-clinical-conditions-api'
@@ -329,6 +331,7 @@ const loadOptions = async () => {
     employeeOptions.value = extractList(employeesResult.value).map(item => ({
       id: Number(item.id),
       title: item.name ?? item.fullName ?? `Responsável #${item.id}`,
+      props: employeeItemProps(item),
     }))
   }
 

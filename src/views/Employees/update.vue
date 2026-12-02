@@ -123,6 +123,16 @@
                   :loading="loadingDepartments"
                 />
               </VCol>
+
+              <VCol cols="12">
+                <VSwitch
+                  v-model="model.active"
+                  color="success"
+                  :label="model.active ? 'Ativo' : 'Inativo'"
+                  hint="Funcionário que saiu da instituição fica inativo: continua no histórico, mas não pode ser escolhido em novos registros."
+                  persistent-hint
+                />
+              </VCol>
             </VRow>
 
             <VDivider class="my-6" />
@@ -179,6 +189,7 @@ const model = ref({
   email: '',
   admissionDate: '',
   departmentId: null,
+  active: true,
 })
 
 const requiredRules = [
@@ -214,6 +225,7 @@ const loadEmployee = async () => {
 
     data.cpf = formatCpf(data.cpf)
     data.phone = formatPhone(data.phone)
+    data.active = data.active !== false
 
     model.value = data
   } catch (error) {

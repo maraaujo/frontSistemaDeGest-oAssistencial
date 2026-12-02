@@ -65,6 +65,12 @@
             </VChip>
           </template>
 
+          <template #[`item.active`]="{ item }">
+            <VChip :color="item.active ? 'success' : 'secondary'" variant="tonal" size="small">
+              {{ item.active ? 'Ativa' : 'Inativa' }}
+            </VChip>
+          </template>
+
           <template #[`item.institutionName`]="{ item }">
             {{ item.institutionName || institutionLabel(item.institutionId) }}
           </template>
@@ -125,6 +131,15 @@
                 :disabled="!isPlatformAdmin"
                 clearable
                 no-data-text="Nenhuma instituição encontrada"
+              />
+            </VCol>
+            <VCol cols="12">
+              <VSwitch
+                v-model="model.active"
+                color="success"
+                :label="model.active ? 'Conta ativa' : 'Conta inativa'"
+                hint="Conta inativa não consegue entrar no sistema, mas o histórico dela é mantido."
+                persistent-hint
               />
             </VCol>
             <VCol cols="12">
@@ -197,13 +212,14 @@ const headers = [
   { title: 'Usuário', key: 'name', sortable: true },
   { title: 'Tipo de usuário', key: 'userType', sortable: true },
   { title: 'Instituição', key: 'institutionName', sortable: true },
+  { title: 'Status', key: 'active', sortable: true },
   { title: 'Ações', key: 'actions', sortable: false },
 ]
 const userTypeOptions = ['Administrador', 'Colaborador']
 const requiredRules = [value => Boolean(String(value ?? '').trim()) || 'Campo obrigatório']
 const emailRules = [...requiredRules, value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || 'Informe um e-mail válido']
 const passwordRules = [value => !value || String(value).length >= 8 || 'A senha deve ter pelo menos 8 caracteres']
-const model = ref({ id: 0, nome: '', email: '', userType: '', institutionId: null, password: '' })
+const model = ref({ id: 0, nome: '', email: '', userType: '', institutionId: null, password: '', active: true })
 
 
 const responseData = response => response?.data?.data ?? response?.data
@@ -238,6 +254,7 @@ const normalizeAccount = item => ({
   userType: item.userType ?? item.tipoUsuario ?? '',
   institutionId: item.institutionId ?? item.idInstitution ?? null,
   institutionName: item.institutionName ?? item.institution?.name ?? '',
+  active: item.active !== false,
 })
 
 //padroniza o nome da instituição
@@ -300,6 +317,7 @@ const openEdit = item => {
     userType: item.userType,
     institutionId: item.institutionId ?? (isPlatformAdmin.value ? 0 : Number(currentUser?.institutionId)),
     password: '',
+    active: item.active,
   }
   editDialog.value = true
 }
@@ -328,6 +346,7 @@ const saveAccount = async () => {
       email: model.value.email.trim().toLowerCase(),
       userType: String(model.value.userType).trim(),
       institutionId: isPlatformAdmin.value ? Number(model.value.institutionId ?? 0) : Number(currentUser?.institutionId),
+      active: model.value.active,
     }
     if (model.value.password) payload.password = model.value.password
 

@@ -421,6 +421,7 @@
                             :items="employeeOptions"
                             item-title="name"
                             item-value="id"
+                            item-props="props"
                             :loading="loadingOptions"
                             return-object
                             clearable
@@ -562,6 +563,7 @@
 import { bloodTypesApi } from '@/api/blood-types-api'
 import { clinicalConditionsApi } from '@/api/clinical-conditions-api'
 import { employeesApi } from '@/api/employees-api'
+import { employeeItemProps } from '@/utils/employees'
 import { medicinesApi } from '@/api/medicines-api'
 import { patientsApi } from '@/api/patients-api'
 import { ensureSuccessfulResponse } from '@/utils/apiResponse'
@@ -742,6 +744,7 @@ const loadEmployees = async () => {
     employeeOptions.value = items.map(item => ({
       id: Number(item.id),
       name: item.name ?? `Funcionário #${item.id}`,
+      props: employeeItemProps(item),
     }))
   } catch (error) {
     console.error('Erro ao carregar funcionários:', error)

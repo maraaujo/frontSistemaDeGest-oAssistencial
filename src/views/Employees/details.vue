@@ -142,6 +142,23 @@
                 {{ employee.departmentId || 'Não informado' }}
               </VChip>
             </VCol>
+
+            <VCol
+              cols="12"
+              md="6"
+            >
+              <div class="text-caption text-medium-emphasis">
+                Status
+              </div>
+              <VChip
+                size="small"
+                variant="tonal"
+                :color="employee.active === false ? 'secondary' : 'success'"
+                class="mt-2"
+              >
+                {{ employee.active === false ? 'Inativo' : 'Ativo' }}
+              </VChip>
+            </VCol>
           </VRow>
         </VCardText>
       </VCard>

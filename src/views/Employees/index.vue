@@ -38,7 +38,7 @@
             <VRow>
               <VCol
                 cols="12"
-                md="4"
+                md="3"
               >
                 <VTextField
                   v-model="filterModel.name"
@@ -49,7 +49,7 @@
 
               <VCol
                 cols="12"
-                md="4"
+                md="3"
               >
                 <VTextField
                   v-model="filterModel.cpf"
@@ -60,12 +60,23 @@
 
               <VCol
                 cols="12"
-                md="4"
+                md="3"
               >
                 <VTextField
                   v-model="filterModel.phone"
                   label="Telefone"
                   clearable
+                />
+              </VCol>
+
+              <VCol
+                cols="12"
+                md="3"
+              >
+                <VSelect
+                  v-model="filterModel.active"
+                  label="Status"
+                  :items="statusOptions"
                 />
               </VCol>
 
@@ -126,6 +137,16 @@
                 {{ item.cpf ? formatCpf(item.cpf) : 'CPF não informado' }}
               </span>
             </div>
+          </template>
+
+          <template #[`item.active`]="{ item }">
+            <VChip
+              :color="item.active === false ? 'secondary' : 'success'"
+              variant="tonal"
+              size="small"
+            >
+              {{ item.active === false ? 'Inativo' : 'Ativo' }}
+            </VChip>
           </template>
 
           <template #[`item.phone`]="{ item }">
@@ -205,7 +226,15 @@ const filterModel = ref({
   name: '',
   cpf: '',
   phone: '',
+  active: null,
 })
+
+// null traz todos; o back-end filtra por ativo quando recebe true/false
+const statusOptions = [
+  { title: 'Todos', value: null },
+  { title: 'Ativos', value: true },
+  { title: 'Inativos', value: false },
+]
 
 const paginationData = ref({
   page: 1,
@@ -219,6 +248,7 @@ const headers = [
   { title: 'Nome', key: 'name', sortable: true },
   { title: 'Telefone', key: 'phone', sortable: true },
   { title: 'Cargo', key: 'position', sortable: true },
+  { title: 'Status', key: 'active', sortable: true },
   { title: 'Ações', key: 'actions', sortable: false },
 ]
 
@@ -263,6 +293,7 @@ const cleanFilters = async () => {
     name: '',
     cpf: '',
     phone: '',
+    active: null,
   }
 
   paginationData.value.page = 1

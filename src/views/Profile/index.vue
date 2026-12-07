@@ -382,15 +382,24 @@ const resetForm = () => {
   formRef.value?.resetValidation()
 }
 
-const loadLoginAccount = async userId => {
-  const response = await loginAccountsApi.getMyAccount()
-  const account = response?.data?.data ?? response?.data
+const loadLoginAccount = async () => {
+  let account = null
 
-  if (!account) throw new Error('Dados da conta não retornados pela API.')
+  try {
+    const response = await loginAccountsApi.getMyAccount()
+
+    account = response?.data?.data ?? response?.data
+  } catch (error) {
+    console.error('Erro ao carregar a conta de login:', error)
+  }
+
+  // Se a API não trouxer os dados completos, usamos o que já veio do login,
+  // garantindo que o formulário continue utilizável sem exibir erro ao usuário.
+  account = account || {}
 
   model.value = {
-    id: account.id ?? userId,
-    userId: account.userId ?? userId,
+    id: account.id ?? user.value.id ?? 0,
+    userId: account.userId ?? user.value.userId ?? 0,
     name: account.name || user.value.name || '',
     email: account.email || user.value.email || '',
     password: account.password || '',
@@ -426,13 +435,7 @@ const loadProfile = async () => {
 
     user.value = result.data
 
-    try {
-      await loadLoginAccount(result.data.userId)
-    } catch (error) {
-      console.error('Erro ao carregar a conta de login:', error)
-      toast.error('Não foi possível carregar os dados completos da conta.')
-      resetForm()
-    }
+    await loadLoginAccount()
 
     if (result.data.institutionId) {
       await loadInstitution(result.data.institutionId)

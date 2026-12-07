@@ -383,7 +383,7 @@ const resetForm = () => {
 }
 
 const loadLoginAccount = async userId => {
-  const response = await loginAccountsApi.getById(userId)
+  const response = await loginAccountsApi.getMyAccount()
   const account = response?.data?.data ?? response?.data
 
   if (!account) throw new Error('Dados da conta não retornados pela API.')

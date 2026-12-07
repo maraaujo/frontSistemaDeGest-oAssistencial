@@ -4,6 +4,8 @@ const getAll = async () => await apiService.get('/LoginAccount/GetAllLoginAccoun
 
 const getById = async id => await apiService.get(`/LoginAccount/GetLoginAccountById/${id}`)
 
+const getMyAccount = async () => await apiService.get('/LoginAccount/GetMyAccount')
+
 const create = async model => await apiService.post('/LoginAccount/CreateLoginAccount', model)
 
 const update = async (id, model) => await apiService.put(`/LoginAccount/Update/${id}`, model)
@@ -17,6 +19,7 @@ const changePassword = async model => await apiService.post('/LoginAccount/Chang
 export const loginAccountsApi = {
   getAll,
   getById,
+  getMyAccount,
   create,
   update,
   remove,

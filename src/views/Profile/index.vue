@@ -178,6 +178,106 @@
         </VCardText>
       </VCard>
     </VCol>
+
+    <VCol cols="12">
+      <VCard>
+        <VCardTitle class="d-flex align-center gap-3 pa-6">
+          <VAvatar
+            color="primary"
+            variant="tonal"
+          >
+            <VIcon icon="mdi-lock-reset" />
+          </VAvatar>
+
+          <div>
+            <div class="text-h5 font-weight-bold">
+              Alterar senha
+            </div>
+            <div class="text-body-2 text-medium-emphasis">
+              Defina uma nova senha de acesso.
+            </div>
+          </div>
+        </VCardTitle>
+
+        <VDivider />
+
+        <VCardText class="pa-6">
+          <VForm
+            ref="passwordFormRef"
+            @submit.prevent="submitPassword"
+          >
+            <VRow>
+              <VCol
+                cols="12"
+                md="4"
+              >
+                <VTextField
+                  v-model="passwordModel.currentPassword"
+                  label="Senha atual"
+                  :type="showCurrent ? 'text' : 'password'"
+                  :append-inner-icon="showCurrent ? 'mdi-eye-off' : 'mdi-eye'"
+                  :rules="requiredRules"
+                  autocomplete="current-password"
+                  @click:append-inner="showCurrent = !showCurrent"
+                />
+              </VCol>
+
+              <VCol
+                cols="12"
+                md="4"
+              >
+                <VTextField
+                  v-model="passwordModel.newPassword"
+                  label="Nova senha"
+                  :type="showNew ? 'text' : 'password'"
+                  :append-inner-icon="showNew ? 'mdi-eye-off' : 'mdi-eye'"
+                  :rules="passwordRules"
+                  autocomplete="new-password"
+                  @click:append-inner="showNew = !showNew"
+                />
+              </VCol>
+
+              <VCol
+                cols="12"
+                md="4"
+              >
+                <VTextField
+                  v-model="passwordModel.confirmPassword"
+                  label="Confirmar nova senha"
+                  :type="showConfirm ? 'text' : 'password'"
+                  :append-inner-icon="showConfirm ? 'mdi-eye-off' : 'mdi-eye'"
+                  :rules="[...requiredRules, confirmRule]"
+                  autocomplete="new-password"
+                  @click:append-inner="showConfirm = !showConfirm"
+                />
+              </VCol>
+            </VRow>
+
+            <VDivider class="my-6" />
+
+            <div class="d-flex justify-end gap-3">
+              <VBtn
+                variant="outlined"
+                color="secondary"
+                :disabled="changingPassword"
+                @click="resetPasswordForm"
+              >
+                Cancelar
+              </VBtn>
+
+              <VBtn
+                color="primary"
+                prepend-icon="mdi-lock-check"
+                :loading="changingPassword"
+                @click="submitPassword"
+              >
+                Alterar senha
+              </VBtn>
+            </div>
+          </VForm>
+        </VCardText>
+      </VCard>
+    </VCol>
   </VRow>
 </template>
 
@@ -213,6 +313,56 @@ const requiredRules = [
 
 const emailRule = v => {
   return !v || /^[^\s@]+@[^\s@][^\s.@]*\.[^\s@]+$/.test(v) || 'E-mail inválido'
+}
+
+const passwordFormRef = ref()
+const changingPassword = ref(false)
+const showCurrent = ref(false)
+const showNew = ref(false)
+const showConfirm = ref(false)
+
+const passwordModel = ref({
+  currentPassword: '',
+  newPassword: '',
+  confirmPassword: '',
+})
+
+const passwordRules = [
+  v => !!v || 'Este campo é obrigatório',
+  v => (v && v.length >= 8) || 'A senha deve ter pelo menos 8 caracteres',
+  v => /[a-zA-Z]/.test(v || '') && /\d/.test(v || '') || 'A senha deve conter letras e números',
+]
+
+const confirmRule = v => v === passwordModel.value.newPassword || 'As senhas não coincidem'
+
+const resetPasswordForm = () => {
+  passwordModel.value = { currentPassword: '', newPassword: '', confirmPassword: '' }
+  passwordFormRef.value?.resetValidation()
+}
+
+const submitPassword = async () => {
+  const { valid } = await passwordFormRef.value.validate()
+
+  if (!valid) return
+
+  changingPassword.value = true
+
+  try {
+    const response = await loginAccountsApi.changePassword({
+      currentPassword: passwordModel.value.currentPassword,
+      newPassword: passwordModel.value.newPassword,
+    })
+
+    ensureSuccessfulResponse(response, 'Não foi possível alterar a senha.')
+
+    toast.success('Senha alterada com sucesso!')
+    resetPasswordForm()
+  } catch (error) {
+    console.error('Erro ao alterar senha:', error)
+    toast.error(error.response?.data?.errorMessage ?? error.response?.data?.message ?? error.message ?? 'Não foi possível alterar a senha.')
+  } finally {
+    changingPassword.value = false
+  }
 }
 
 const roleLabel = computed(() => user.value.institutionId ? 'Colaborador' : 'Administrador')

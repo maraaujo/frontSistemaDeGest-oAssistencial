@@ -11,6 +11,9 @@ const update = async (id, model) => await apiService.put(`/LoginAccount/Update/$
 const remove = async id => await apiService.delete(`/LoginAccount/DeleteLoginAccount/${id}`)
 
 const login = async model => await apiService.post('/LoginAccount/Login', model)
+
+const changePassword = async model => await apiService.post('/LoginAccount/ChangePassword', model)
+
 export const loginAccountsApi = {
   getAll,
   getById,
@@ -18,4 +21,5 @@ export const loginAccountsApi = {
   update,
   remove,
   login,
+  changePassword,
 }
